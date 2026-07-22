@@ -12,6 +12,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@langchain/classic": "^1.0.40",
     "@langchain/core": "^1.2.3",
     "@langchain/deepseek": "^1.1.5",
     "@langchain/openai": "^1.5.5",
