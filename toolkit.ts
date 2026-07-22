@@ -1,43 +1,6 @@
-import { ReadFileTool, WriteFileTool } from '@langchain/classic/tools'
-import { NodeFileStore } from '@langchain/classic/stores/file/node'
 import { HumanMessage } from '@langchain/core/messages'
 import { initChatModel, createAgent } from 'langchain'
-import { tool } from '@langchain/core/tools'
-import fs from 'node:fs/promises'
-import path from 'node:path'
-import { z } from 'zod'
-
-const createFileTools = async () => {
-  const storePath = path.resolve('/Users/brolylee/2026web/ai-ts')
-  const fileStore = new NodeFileStore(storePath)
-  const readFileTool = new ReadFileTool({ store: fileStore })
-  const writeFileTool = new WriteFileTool({ store: fileStore })
-  return [readFileTool, writeFileTool]
-}
-
-const listDirectory = tool(
-  async ({ dirPath = './' }) => {
-    try {
-      const entries = await fs.readdir(path.resolve(dirPath), {
-        withFileTypes: true,
-      })
-      const list = entries.map((item) => {
-        return `${item.isDirectory() ? '[文件夹]' : '[文件]'} ${item.name}`
-      })
-      return list.join('\n')
-    } catch (e: any) {
-      return `目录读取失败：${e.message}`
-    }
-  },
-  {
-    name: 'listDirectory',
-    description: 'List the contents of a directory',
-    schema: z.object({
-      dirPath: z.string().optional(),
-    }),
-  },
-)
-
+import { createFileTools } from './tools'
 const run = async () => {
   const model = await initChatModel('deepseek-v4-flash', {
     baseURL: 'https://api.deepseek.com/v1',
@@ -51,7 +14,7 @@ const run = async () => {
   const agent = createAgent({
     model,
     //   tools: [getWeatherTool],
-    tools: [...tools, listDirectory] as any,
+    tools: tools,
     systemPrompt:
       '你是本地文件管理助手，你可以读取和写入文件、列出目录下的文件。',
   })
@@ -60,7 +23,7 @@ const run = async () => {
     {
       messages: [
         // new HumanMessage('读取文件内容tools.ts'),
-        new HumanMessage('列出当前目录下文件'),
+        new HumanMessage('列出当前目录下文件（使用ls -a命令，包含隐藏文件）。'),
       ],
     },
     { version: 'v3' },
