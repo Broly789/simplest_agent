@@ -23,7 +23,8 @@ const run = async () => {
     {
       messages: [
         // new HumanMessage('读取文件内容tools.ts'),
-        new HumanMessage('列出当前目录下文件（使用ls -a命令，包含隐藏文件）。'),
+        // new HumanMessage('列出当前目录下文件（使用ls -a命令，包含隐藏文件）。'),
+        new HumanMessage('创建a.js 内容 console.log(123)。'),
       ],
     },
     { version: 'v3' },
